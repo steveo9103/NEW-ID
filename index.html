@@ -7,7 +7,7 @@
 
     <!-- Tailwind CSS & Lucide Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/lucide@latest"></script> 
+    <script src="https://unpkg.com/lucide@latest"></script>
 
     <!-- Inter Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -50,41 +50,16 @@
 
     <!-- Top Navigation Header -->
     <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0d111a]/95 backdrop-blur-md">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 shrink-0">
-                    <i data-lucide="sprout" class="w-5 h-5"></i>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 shrink-0">
+                    <i data-lucide="sprout" class="w-6 h-6"></i>
                 </div>
                 <div class="min-w-0">
-                    <div class="flex items-center gap-2 flex-wrap">
-                        <span class="font-bold text-[#eef2f7] tracking-tight text-base sm:text-lg truncate">
-                            Foster Lake Plant ID Machine
-                        </span>
-                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                            <span>Live AI Active</span>
-                        </span>
-                    </div>
+                    <h1 class="font-extrabold text-[#eef2f7] tracking-tight text-xl sm:text-2xl truncate">
+                        Foster Lake Plant ID Machine
+                    </h1>
                 </div>
-            </div>
-
-            <div class="flex items-center gap-2 shrink-0">
-                <button
-                    id="btn-photo-tips"
-                    type="button"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#eef2f7] bg-[#151c2c] hover:bg-[#1d263b] border border-slate-700/80 transition cursor-pointer"
-                >
-                    <i data-lucide="camera" class="w-4 h-4 text-emerald-400"></i>
-                    <span>Photo Tips</span>
-                </button>
-                <button
-                    id="btn-embed-code"
-                    type="button"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-sm transition cursor-pointer"
-                >
-                    <i data-lucide="code-2" class="w-4 h-4"></i>
-                    <span>Embed Code</span>
-                </button>
             </div>
         </div>
     </header>
@@ -92,12 +67,9 @@
     <!-- Main Application Content -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-        <!-- Hero Section -->
+        <!-- Intro Description -->
         <div class="mb-6">
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#eef2f7] tracking-tight">
-                Foster Lake Plant ID Machine
-            </h1>
-            <p class="text-slate-400 mt-1.5 text-sm sm:text-base max-w-3xl leading-relaxed">
+            <p class="text-slate-400 text-sm sm:text-base max-w-3xl leading-relaxed">
                 Upload a photo of pond, lake, or wetland vegetation to identify the likely species, check invasive status, and get management insights.
             </p>
         </div>
@@ -289,7 +261,7 @@
 
                     <!-- Signal & Feature Breakdown -->
                     <div class="rounded-xl bg-[#0a0e17] border border-slate-800/90 p-4">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">AI Analysis Notes</h4>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Analysis Notes</h4>
                         <p id="res-signals" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
                     </div>
 
@@ -344,83 +316,6 @@
             <div id="history-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </section>
     </main>
-
-    <!-- Photo Tips Modal -->
-    <div id="photo-tips-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-[#111622] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-800">
-            <div class="flex items-center justify-between gap-3 mb-4">
-                <h3 class="text-lg font-bold text-[#eef2f7] flex items-center gap-2">
-                    <i data-lucide="camera" class="w-5 h-5 text-emerald-400"></i>
-                    <span>Photo Tips</span>
-                </h3>
-                <button id="close-photo-tips" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close Photo Tips">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <ul class="space-y-3 text-sm text-slate-200 mb-6">
-                <li class="flex items-start gap-2.5 rounded-xl bg-[#0a0e17] border border-slate-800 p-3">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                    <span><strong class="text-white">Show leaf arrangement:</strong> Whorled, opposite, alternate, or basal rosettes help distinguish look-alikes.</span>
-                </li>
-                <li class="flex items-start gap-2.5 rounded-xl bg-[#0a0e17] border border-slate-800 p-3">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                    <span><strong class="text-white">Include a stem &amp; node close-up:</strong> Place a wet sample on a light or contrasting surface when possible.</span>
-                </li>
-                <li class="flex items-start gap-2.5 rounded-xl bg-[#0a0e17] border border-slate-800 p-3">
-                    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
-                    <span><strong class="text-white">Avoid muddy glare:</strong> Rinse excess silt and shoot in soft daylight without harsh sun glare.</span>
-                </li>
-            </ul>
-
-            <div class="flex justify-end">
-                <button
-                    id="done-photo-tips"
-                    type="button"
-                    class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-400 text-slate-950 hover:bg-emerald-300 transition cursor-pointer"
-                >
-                    Got It
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Embed Code Modal -->
-    <div id="embed-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-[#111622] rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-800">
-            <div class="flex items-center justify-between gap-3 mb-3">
-                <h3 class="text-lg font-bold text-[#eef2f7] flex items-center gap-2">
-                    <i data-lucide="code-2" class="w-5 h-5 text-emerald-400"></i>
-                    <span>Embed on Your Website</span>
-                </h3>
-                <button id="close-embed-modal" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close Embed Modal">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-
-            <p class="text-sm text-slate-400 mb-3 leading-relaxed">
-                Paste this <code class="text-xs bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code> code into a WordPress Custom HTML block or website template:
-            </p>
-
-            <textarea
-                id="embed-snippet"
-                rows="4"
-                readonly
-                class="w-full rounded-xl border border-slate-700 bg-[#0a0e17] p-3 text-xs font-mono text-slate-200 focus:outline-none"
-            >&lt;iframe src="https://steveo9103.github.io/NEW-ID/" width="100%" height="960" style="border:0;border-radius:16px;" allow="camera" loading="lazy" title="Foster Lake Plant ID Machine"&gt;&lt;/iframe&gt;</textarea>
-
-            <div class="mt-4 flex items-center justify-end gap-2">
-                <button
-                    id="btn-copy-embed"
-                    type="button"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-400 text-slate-950 hover:bg-emerald-300 transition cursor-pointer"
-                >
-                    <i data-lucide="copy" class="w-4 h-4"></i>
-                    <span>Copy Embed Code</span>
-                </button>
-            </div>
-        </div>
-    </div>
 
     <script>
         /**
@@ -502,39 +397,6 @@
 
         alertClose.addEventListener('click', () => {
             alertBanner.classList.add('hidden');
-        });
-
-        // Photo Tips modal
-        const photoTipsModal = document.getElementById('photo-tips-modal');
-        document.getElementById('btn-photo-tips').addEventListener('click', () => {
-            photoTipsModal.classList.remove('hidden');
-            refreshIcons();
-        });
-        document.getElementById('close-photo-tips').addEventListener('click', () => {
-            photoTipsModal.classList.add('hidden');
-        });
-        document.getElementById('done-photo-tips').addEventListener('click', () => {
-            photoTipsModal.classList.add('hidden');
-        });
-
-        // Embed Code modal
-        const embedModal = document.getElementById('embed-modal');
-        document.getElementById('btn-embed-code').addEventListener('click', () => {
-            embedModal.classList.remove('hidden');
-            refreshIcons();
-        });
-        document.getElementById('close-embed-modal').addEventListener('click', () => {
-            embedModal.classList.add('hidden');
-        });
-        document.getElementById('btn-copy-embed').addEventListener('click', () => {
-            const snippetEl = document.getElementById('embed-snippet');
-            snippetEl.select();
-            try {
-                document.execCommand('copy');
-                showToast('Embed code for https://steveo9103.github.io/NEW-ID/ copied to clipboard.', 'success');
-            } catch (_) {
-                showToast('Select the embed snippet and press Ctrl/Cmd + C to copy.', 'info');
-            }
         });
 
         function setLoadingState(isLoading) {
