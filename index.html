@@ -1,110 +1,68 @@
-<!-- Cloudflare Worker Gemini Relay Script (deploy this in Cloudflare Workers with env.GEMINI_API_KEY set)
-<script id="aquaid-cloudflare-worker-snippet" type="application/worker">
-export default {
-  async fetch(request, env) {
-    const corsHeaders = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    };
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: corsHeaders });
-    }
-
-    if (request.method !== "POST") {
-      return new Response(JSON.stringify({ error: { message: "Use POST for requests." } }), {
-        status: 405,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
-    }
-
-    if (!env.GEMINI_API_KEY) {
-      return new Response(
-        JSON.stringify({ error: { message: "Missing GEMINI_API_KEY secret in Cloudflare Worker." } }),
-        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    try {
-      const bodyText = await request.text();
-      const parsedBody = JSON.parse(bodyText);
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
-
-      const geminiResponse = await fetch(geminiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(parsedBody)
-      });
-
-      const responseText = await geminiResponse.text();
-      return new Response(responseText, {
-        status: geminiResponse.status,
-        headers: { ...corsHeaders, "Content-Type": "application/json" }
-      });
-    } catch (err) {
-      return new Response(
-        JSON.stringify({ error: { message: err?.message || "Proxy request failed." } }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-  }
-};
-</script>
--->
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AquaID — Aquatic Vegetation ID Matcher</title>
+    <title>Foster Lake Plant ID Machine</title>
 
-    <!-- Configure Cloudflare Worker proxy URL for Gemini API calls -->
-    <script>
-        window.__AQUAID_PROXY_URL__ = "https://bitter-truth-95a2.stephen-8e0.workers.dev";
-    </script>
-
-    <!-- External UI & Icon Dependencies -->
+    <!-- Tailwind CSS & Lucide Icons -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Inter Font -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        /* Base dark theme styling for clean readability across browsers */
-        body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            background-color: #090d16;
-            color: #f1f5f9;
+        :root {
+            --bg-canvas: #0a0c11;
+            --bg-surface: #111622;
+            --bg-elevated: #171e2e;
+            --text-primary: #eef2f7;
+            --text-secondary: #9aa7bc;
+            --border-subtle: rgba(148, 163, 184, 0.16);
         }
+
+        html, body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #0a0c11;
+            color: #eef2f7;
+            overflow-x: hidden;
+        }
+
         .drop-zone-active {
             border-color: #10b981 !important;
             background-color: rgba(16, 185, 129, 0.08) !important;
         }
+
         @keyframes pulseSlow {
             0%, 100% { opacity: 1; }
             50% { opacity: 0.55; }
         }
+
         .animate-pulse-slow {
-            animation: pulseSlow 1.8s ease-in-out infinite;
+            animation: pulseSlow 1.6s ease-in-out infinite;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#090d16] text-slate-100">
+<body class="min-h-screen flex flex-col bg-[#0a0c11] text-[#eef2f7] antialiased">
 
-    <!-- Top Header -->
-    <header class="border-b border-slate-800/90 bg-[#0c1220]/95 backdrop-blur-xs sticky top-0 z-30">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0d111a]/95 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/35 flex items-center justify-center text-emerald-400 shrink-0">
                     <i data-lucide="sprout" class="w-5 h-5"></i>
                 </div>
-                <div class="truncate">
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold text-white tracking-tight text-lg">AquaID</span>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                            Botanical Matcher
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="font-bold text-[#eef2f7] tracking-tight text-base sm:text-lg truncate">
+                            Foster Lake Plant ID Machine
+                        </span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span>Live AI Active</span>
                         </span>
                     </div>
                 </div>
@@ -112,9 +70,9 @@ export default {
 
             <div class="flex items-center gap-2 shrink-0">
                 <button
-                    id="btn-sample-guide"
+                    id="btn-photo-tips"
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-200 bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700 transition cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-[#eef2f7] bg-[#151c2c] hover:bg-[#1d263b] border border-slate-700/80 transition cursor-pointer"
                 >
                     <i data-lucide="camera" class="w-4 h-4 text-emerald-400"></i>
                     <span>Photo Tips</span>
@@ -122,61 +80,63 @@ export default {
                 <button
                     id="btn-embed-code"
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-950 bg-emerald-500 hover:bg-emerald-400 shadow-xs transition cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-950 bg-emerald-400 hover:bg-emerald-300 shadow-sm transition cursor-pointer"
                 >
                     <i data-lucide="code-2" class="w-4 h-4"></i>
-                    <span>Embed Widget</span>
+                    <span>Embed Code</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Content -->
+    <!-- Main Application Content -->
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-        <!-- Hero / Intro -->
-        <div class="mb-6 sm:mb-8 text-center sm:text-left">
-            <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                Aquatic Vegetation ID Matcher
+        <!-- Hero Section -->
+        <div class="mb-6">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#eef2f7] tracking-tight">
+                Foster Lake Plant ID Machine
             </h1>
-            <p class="text-slate-400 mt-1.5 text-sm sm:text-base max-w-2xl">
+            <p class="text-slate-400 mt-1.5 text-sm sm:text-base max-w-3xl leading-relaxed">
                 Upload a photo of pond, lake, or wetland vegetation to identify the likely species, check invasive status, and get management insights.
             </p>
         </div>
 
-        <!-- Alert / Notification Banner -->
+        <!-- Alert Banner (Errors / Copy Confirmation) -->
         <div id="alert-banner" class="hidden mb-6 rounded-xl p-4 border text-sm flex items-start justify-between gap-3">
-            <div class="flex items-start gap-2.5">
-                <i id="alert-icon" data-lucide="alert-circle" class="w-5 h-5 shrink-0 mt-0.5"></i>
-                <p id="alert-message" class="leading-relaxed"></p>
+            <div class="flex items-start gap-2.5 min-w-0">
+                <i id="alert-icon" data-lucide="info" class="w-5 h-5 shrink-0 mt-0.5"></i>
+                <p id="alert-message" class="leading-relaxed break-words"></p>
             </div>
-            <button id="alert-close" type="button" class="text-current opacity-70 hover:opacity-100 p-0.5 cursor-pointer" aria-label="Dismiss notification">
+            <button id="alert-close" type="button" class="text-current opacity-75 hover:opacity-100 p-0.5 cursor-pointer shrink-0" aria-label="Dismiss message">
                 <i data-lucide="x" class="w-4 h-4"></i>
             </button>
         </div>
 
-        <!-- Two-Column Matcher Workspace -->
+        <!-- Two-Column Workspace -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-            <!-- Left Column: Upload & Context Controls -->
-            <section class="lg:col-span-5 bg-[#0e1526] rounded-2xl border border-slate-800/90 shadow-lg p-5 sm:p-6">
-                <h2 class="text-base font-semibold text-white flex items-center gap-2 mb-4">
-                    <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold flex items-center justify-center border border-emerald-500/30">1</span>
-                    Upload Plant Photo
+            <!-- Step 1: Upload Plant Photo & Context -->
+            <section class="lg:col-span-5 bg-[#111622] rounded-2xl border border-slate-800/90 shadow-xl p-5 sm:p-6">
+                <h2 class="text-base font-bold text-[#eef2f7] flex items-center gap-2.5 mb-4">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold flex items-center justify-center border border-emerald-500/35">
+                        1
+                    </span>
+                    <span>Upload Plant Photo</span>
                 </h2>
 
-                <!-- Clean Rebuilt Uploader -->
+                <!-- Drop Zone & File Picker -->
                 <div
                     id="drop-zone"
-                    class="rounded-xl border border-slate-700/90 bg-[#090e1a]/80 p-4 transition"
+                    class="rounded-xl border border-dashed border-slate-700 bg-[#0a0e17] p-4 transition"
                 >
-                    <div id="upload-prompt" class="space-y-3">
+                    <div id="upload-prompt" class="space-y-3.5">
                         <div class="flex items-center gap-3">
                             <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-                                <i data-lucide="upload" class="w-5 h-5"></i>
+                                <i data-lucide="image-plus" class="w-5 h-5"></i>
                             </div>
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-slate-100">Choose a plant photo</p>
+                                <p class="text-sm font-semibold text-[#eef2f7]">Choose a plant photo</p>
                                 <p class="text-xs text-slate-400">JPG, PNG, or WEBP • Drag &amp; drop or pick a file</p>
                             </div>
                         </div>
@@ -184,21 +144,27 @@ export default {
                         <input
                             id="file-input"
                             type="file"
-                            accept="image/*"
-                            class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 file:cursor-pointer cursor-pointer rounded-lg border border-slate-700/80 bg-[#0e1526] p-1.5"
+                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            class="block w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-400 file:text-slate-950 hover:file:bg-emerald-300 file:cursor-pointer cursor-pointer rounded-lg border border-slate-700/80 bg-[#111622] p-1.5"
                         >
                     </div>
 
+                    <!-- Live Preview State -->
                     <div id="preview-container" class="hidden space-y-3">
-                        <div class="rounded-xl overflow-hidden border border-slate-800 bg-[#070b14] p-2">
-                            <img id="image-preview" src="" alt="Selected aquatic plant" class="w-full max-h-60 object-contain mx-auto rounded-lg">
+                        <div class="rounded-xl overflow-hidden border border-slate-800 bg-[#07090e] p-2">
+                            <img
+                                id="image-preview"
+                                src=""
+                                alt="Selected aquatic plant preview"
+                                class="w-full max-h-64 object-contain mx-auto rounded-lg"
+                            >
                         </div>
                         <div class="flex items-center justify-between gap-2 text-xs">
-                            <span id="file-meta" class="text-slate-400 truncate"></span>
+                            <span id="file-meta" class="text-slate-300 font-medium truncate"></span>
                             <button
                                 id="btn-remove-image"
                                 type="button"
-                                class="px-2.5 py-1 rounded-lg font-semibold text-rose-300 bg-rose-950/50 hover:bg-rose-900/60 border border-rose-500/30 transition cursor-pointer shrink-0"
+                                class="px-3 py-1.5 rounded-lg font-semibold text-rose-200 bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/35 transition cursor-pointer shrink-0"
                             >
                                 Remove
                             </button>
@@ -206,7 +172,7 @@ export default {
                     </div>
                 </div>
 
-                <!-- Optional Habitat Hints -->
+                <!-- Optional Growth Habit & Region Inputs -->
                 <div class="mt-5 space-y-4">
                     <div>
                         <label for="growth-habit" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
@@ -214,14 +180,14 @@ export default {
                         </label>
                         <select
                             id="growth-habit"
-                            class="w-full rounded-xl border border-slate-700/90 bg-[#090e1a] px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"
+                            class="w-full rounded-xl border border-slate-700/90 bg-[#0a0e17] px-3.5 py-2.5 text-sm text-[#eef2f7] focus:outline-none focus:ring-2 focus:ring-emerald-400/35 focus:border-emerald-400 transition"
                         >
-                            <option value="Auto-detect">Auto-detect from photo</option>
-                            <option value="Submerged">Submerged (underwater stems/leaves)</option>
-                            <option value="Free-floating">Free-floating on water surface</option>
-                            <option value="Floating-leaved">Rooted with floating leaves (e.g., lily pads)</option>
-                            <option value="Emergent">Emergent along shoreline / shallow water</option>
-                            <option value="Algae / Filamentous">Algae / Filamentous mat</option>
+                            <option value="auto">Auto-detect from photo</option>
+                            <option value="submerged">Submerged (underwater stems/leaves)</option>
+                            <option value="floating">Free-floating on water surface</option>
+                            <option value="rooted_floating">Rooted with floating leaves (e.g., lily pads)</option>
+                            <option value="emergent">Emergent along shoreline / shallow water</option>
+                            <option value="algae">Algae / Filamentous mat</option>
                         </select>
                     </div>
 
@@ -233,128 +199,145 @@ export default {
                             id="waterbody-context"
                             type="text"
                             placeholder="e.g., Farm pond in North Carolina, freshwater lake"
-                            class="w-full rounded-xl border border-slate-700/90 bg-[#090e1a] px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"
+                            class="w-full rounded-xl border border-slate-700/90 bg-[#0a0e17] px-3.5 py-2.5 text-sm text-[#eef2f7] placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-400/35 focus:border-emerald-400 transition"
                         >
                     </div>
                 </div>
 
-                <!-- Primary Identify Action -->
+                <!-- Identify Action Button -->
                 <button
                     id="btn-identify"
                     type="button"
                     disabled
-                    class="mt-6 w-full py-3 px-4 rounded-xl font-semibold text-sm text-slate-950 bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
+                    class="mt-6 w-full py-3 px-4 rounded-xl font-bold text-sm text-slate-950 bg-emerald-400 hover:bg-emerald-300 disabled:bg-slate-800/90 disabled:text-slate-500 disabled:cursor-not-allowed shadow-sm flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                     <i data-lucide="sparkles" class="w-4 h-4"></i>
                     <span id="identify-btn-text">Identify Vegetation</span>
                 </button>
             </section>
 
-            <!-- Right Column: Results & Botanical Breakdown -->
-            <section class="lg:col-span-7 bg-[#0e1526] rounded-2xl border border-slate-800/90 shadow-lg p-5 sm:p-6 min-h-[420px] flex flex-col">
-                <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800">
-                    <h2 class="text-base font-semibold text-white flex items-center gap-2">
-                        <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold flex items-center justify-center border border-emerald-500/30">2</span>
-                        Identification Results
+            <!-- Step 2: Identification Results -->
+            <section class="lg:col-span-7 bg-[#111622] rounded-2xl border border-slate-800/90 shadow-xl p-5 sm:p-6 min-h-[440px] flex flex-col">
+                <div class="flex items-center justify-between gap-2 mb-4 pb-3.5 border-b border-slate-800">
+                    <h2 class="text-base font-bold text-[#eef2f7] flex items-center gap-2.5">
+                        <span class="w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold flex items-center justify-center border border-emerald-500/35">
+                            2
+                        </span>
+                        <span>Identification Results</span>
                     </h2>
+
                     <button
                         id="btn-copy-summary"
                         type="button"
-                        class="hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-700 transition cursor-pointer"
+                        class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-[#eef2f7] bg-[#182032] hover:bg-[#222d46] border border-slate-700 transition cursor-pointer"
                     >
-                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <i data-lucide="copy" class="w-3.5 h-3.5 text-emerald-400"></i>
                         <span>Copy Summary</span>
                     </button>
                 </div>
 
-                <!-- Empty State -->
+                <!-- Empty / Ready State -->
                 <div id="state-empty" class="flex-1 flex flex-col items-center justify-center text-center py-10 px-4">
-                    <div class="w-14 h-14 rounded-2xl bg-slate-800/90 border border-slate-700/80 text-slate-400 flex items-center justify-center mb-3">
+                    <div class="w-14 h-14 rounded-2xl bg-[#171e2e] border border-slate-700/80 text-slate-400 flex items-center justify-center mb-3.5">
                         <i data-lucide="microscope" class="w-7 h-7"></i>
                     </div>
-                    <h3 class="text-base font-semibold text-slate-100">Ready to Analyze Your Sample</h3>
-                    <p class="text-sm text-slate-400 max-w-md mt-1">
-                        Once you upload an image and click <strong class="text-slate-200">Identify Vegetation</strong>, we examine leaf arrangement, stem structure, and growth form.
+                    <h3 class="text-base font-bold text-[#eef2f7]">Ready to Analyze Your Sample</h3>
+                    <p class="text-sm text-slate-400 max-w-md mt-1.5 leading-relaxed">
+                        Once you upload an image and click <strong class="text-[#eef2f7]">Identify Vegetation</strong>, we examine leaf arrangement, stem structure, and growth form.
                     </p>
                 </div>
 
                 <!-- Loading State -->
                 <div id="state-loading" class="hidden flex-1 flex flex-col items-center justify-center text-center py-12 px-4">
-                    <div class="w-12 h-12 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 animate-spin mb-4"></div>
-                    <p class="text-sm font-semibold text-slate-100 animate-pulse-slow">Analyzing aquatic plant features...</p>
-                    <p class="text-xs text-slate-400 mt-1">Inspecting leaf structure, growth habit, and potential look-alikes</p>
+                    <div class="w-12 h-12 rounded-full border-4 border-emerald-400/20 border-t-emerald-400 animate-spin mb-4"></div>
+                    <p class="text-sm font-bold text-[#eef2f7] animate-pulse-slow">Analyzing aquatic plant features...</p>
+                    <p class="text-xs text-slate-400 mt-1.5">Inspecting leaf structure, growth habit, and potential look-alikes</p>
                 </div>
 
-                <!-- Results Container -->
+                <!-- Populated Results Container -->
                 <div id="state-results" class="hidden space-y-5">
-                    <!-- Top Species Header -->
-                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 bg-[#090e1a] rounded-xl p-4 border border-slate-800">
-                        <div>
-                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                    <!-- Species Header Card -->
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 bg-[#0a0e17] rounded-xl p-4 border border-slate-800/90">
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-2">
                                 <span id="res-habit-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30"></span>
                                 <span id="res-invasive-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border"></span>
+                                <span id="res-source-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700"></span>
                             </div>
-                            <h3 id="res-common-name" class="text-xl sm:text-2xl font-bold text-white"></h3>
-                            <p id="res-scientific-name" class="text-sm italic text-slate-400"></p>
+                            <h3 id="res-common-name" class="text-xl sm:text-2xl font-extrabold text-[#eef2f7]"></h3>
+                            <p id="res-scientific-name" class="text-sm italic text-slate-400 mt-0.5"></p>
+                            <p id="res-rank-note" class="hidden text-xs text-emerald-300/95 mt-1.5 font-medium"></p>
                         </div>
+
                         <div class="sm:text-right shrink-0">
                             <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-500 block">Match Confidence</span>
-                            <span id="res-confidence" class="text-lg font-bold text-emerald-400"></span>
+                            <span id="res-confidence" class="text-base sm:text-lg font-bold text-emerald-400"></span>
                         </div>
                     </div>
 
-                    <!-- Summary -->
+                    <!-- Botanical Overview -->
                     <div>
-                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Botanical Overview</h4>
-                        <p id="res-summary" class="text-sm text-slate-300 leading-relaxed"></p>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Botanical Overview</h4>
+                        <p id="res-summary" class="text-sm text-slate-200 leading-relaxed"></p>
                     </div>
 
-                    <!-- Key Traits -->
+                    <!-- Key Identifying Features -->
                     <div>
-                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Key Identifying Features</h4>
-                        <ul id="res-traits" class="space-y-1.5 text-sm text-slate-300"></ul>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Key Identifying Features</h4>
+                        <ul id="res-traits" class="space-y-1.5 text-sm text-slate-200"></ul>
                     </div>
 
-                    <!-- Ecological & Management Grid -->
+                    <!-- Signal & Feature Breakdown -->
+                    <div class="rounded-xl bg-[#0a0e17] border border-slate-800/90 p-4">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">AI Analysis Notes</h4>
+                        <p id="res-signals" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                    </div>
+
+                    <!-- Ecological Role & Management / Caution -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/25 p-3.5">
-                            <h4 class="text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-1 flex items-center gap-1.5">
-                                <i data-lucide="fish" class="w-3.5 h-3.5"></i>
-                                Ecological Role
+                        <div class="rounded-xl bg-emerald-950/30 border border-emerald-500/25 p-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1.5 flex items-center gap-1.5">
+                                <i data-lucide="fish" class="w-4 h-4"></i>
+                                <span>Ecological Role</span>
                             </h4>
-                            <p id="res-ecology" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                            <p id="res-ecology" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
                         </div>
-                        <div class="rounded-xl bg-amber-950/35 border border-amber-500/25 p-3.5">
-                            <h4 class="text-xs font-semibold uppercase tracking-wider text-amber-300 mb-1 flex items-center gap-1.5">
-                                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i>
-                                Management &amp; Caution
+
+                        <div class="rounded-xl bg-amber-950/30 border border-amber-500/25 p-4">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-1.5 flex items-center gap-1.5">
+                                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                                <span>Management &amp; Caution</span>
                             </h4>
-                            <p id="res-management" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+                            <p id="res-management" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
                         </div>
                     </div>
 
-                    <!-- Look-alikes -->
+                    <!-- Common Look-Alikes -->
                     <div>
-                        <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Common Look-Alikes</h4>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Common Look-Alikes</h4>
                         <div id="res-lookalikes" class="flex flex-wrap gap-2"></div>
                     </div>
 
-                    <!-- Disclaimer -->
-                    <p class="text-[11px] text-slate-500 pt-2 border-t border-slate-800">
+                    <!-- Screening Disclaimer -->
+                    <p class="text-xs text-slate-400 pt-3 border-t border-slate-800/90 leading-relaxed">
                         Visual identification is a screening aid. Always verify suspected invasive species or chemical/mechanical treatments with local extension experts or natural resource agencies.
                     </p>
                 </div>
             </section>
         </div>
 
-        <!-- Recent Session History -->
-        <section id="history-section" class="hidden mt-8 bg-[#0e1526] rounded-2xl border border-slate-800/90 shadow-lg p-5 sm:p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+        <!-- Recent Identifications (This Session) -->
+        <section id="history-section" class="hidden mt-8 bg-[#111622] rounded-2xl border border-slate-800/90 shadow-xl p-5 sm:p-6">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
                     <i data-lucide="history" class="w-4 h-4 text-emerald-400"></i>
-                    Recent Identifications (This Session)
+                    <span>Recent Identifications (This Session)</span>
                 </h2>
-                <button id="btn-clear-history" type="button" class="text-xs text-slate-400 hover:text-rose-400 font-medium cursor-pointer">
+                <button
+                    id="btn-clear-history"
+                    type="button"
+                    class="text-xs font-semibold text-slate-400 hover:text-rose-300 transition cursor-pointer"
+                >
                     Clear history
                 </button>
             </div>
@@ -363,71 +346,74 @@ export default {
     </main>
 
     <!-- Photo Tips Modal -->
-    <div id="tips-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-[#0e1526] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-800 max-h-[90vh] overflow-y-auto">
-            <div class="flex items-center justify-between mb-4">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+    <div id="photo-tips-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#111622] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-800">
+            <div class="flex items-center justify-between gap-3 mb-4">
+                <h3 class="text-lg font-bold text-[#eef2f7] flex items-center gap-2">
                     <i data-lucide="camera" class="w-5 h-5 text-emerald-400"></i>
-                    Photo Tips
+                    <span>Photo Tips</span>
                 </h3>
-                <button id="close-tips-modal" type="button" class="text-slate-400 hover:text-white p-1 cursor-pointer">
+                <button id="close-photo-tips" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close Photo Tips">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <ul class="space-y-2.5 text-sm text-slate-300 mb-5">
-                <li class="flex items-start gap-2">
+            <ul class="space-y-3 text-sm text-slate-200 mb-6">
+                <li class="flex items-start gap-2.5 rounded-xl bg-[#0a0e17] border border-slate-800 p-3">
                     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
                     <span><strong class="text-white">Show leaf arrangement:</strong> Whorled, opposite, alternate, or basal rosettes help distinguish look-alikes.</span>
                 </li>
-                <li class="flex items-start gap-2">
+                <li class="flex items-start gap-2.5 rounded-xl bg-[#0a0e17] border border-slate-800 p-3">
                     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
                     <span><strong class="text-white">Include a stem &amp; node close-up:</strong> Place a wet sample on a light or contrasting surface when possible.</span>
                 </li>
-                <li class="flex items-start gap-2">
+                <li class="flex items-start gap-2.5 rounded-xl bg-[#0a0e17] border border-slate-800 p-3">
                     <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
                     <span><strong class="text-white">Avoid muddy glare:</strong> Rinse excess silt and shoot in soft daylight without harsh sun glare.</span>
                 </li>
             </ul>
 
-            <div class="mt-5 flex justify-end">
+            <div class="flex justify-end">
                 <button
-                    id="got-it-tips"
+                    id="done-photo-tips"
                     type="button"
-                    class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700 transition cursor-pointer"
+                    class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-400 text-slate-950 hover:bg-emerald-300 transition cursor-pointer"
                 >
-                    Done
+                    Got It
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Embed Snippet Modal -->
-    <div id="embed-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-[#0e1526] rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-800">
-            <div class="flex items-center justify-between mb-3">
-                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+    <!-- Embed Code Modal -->
+    <div id="embed-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#111622] rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-800">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <h3 class="text-lg font-bold text-[#eef2f7] flex items-center gap-2">
                     <i data-lucide="code-2" class="w-5 h-5 text-emerald-400"></i>
-                    Embed on Your Website
+                    <span>Embed on Your Website</span>
                 </h3>
-                <button id="close-embed-modal" type="button" class="text-slate-400 hover:text-white p-1 cursor-pointer">
+                <button id="close-embed-modal" type="button" class="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer" aria-label="Close Embed Modal">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <p class="text-sm text-slate-400 mb-3">
-                Host this HTML file on your site and embed it anywhere using an <code class="text-xs bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code>:
+
+            <p class="text-sm text-slate-400 mb-3 leading-relaxed">
+                Paste this <code class="text-xs bg-slate-800 text-emerald-300 px-1.5 py-0.5 rounded">&lt;iframe&gt;</code> code into a WordPress Custom HTML block or website template:
             </p>
+
             <textarea
                 id="embed-snippet"
                 rows="4"
                 readonly
-                class="w-full rounded-xl border border-slate-700 bg-[#090e1a] p-3 text-xs font-mono text-slate-300 focus:outline-none"
-            >&lt;iframe src="https://your-website.com/aquatic_plant_id.html" width="100%" height="900" style="border:0;border-radius:16px;" allow="camera" loading="lazy"&gt;&lt;/iframe&gt;</textarea>
+                class="w-full rounded-xl border border-slate-700 bg-[#0a0e17] p-3 text-xs font-mono text-slate-200 focus:outline-none"
+            >&lt;iframe src="https://steveo9103.github.io/NEW-ID/" width="100%" height="960" style="border:0;border-radius:16px;" allow="camera" loading="lazy" title="Foster Lake Plant ID Machine"&gt;&lt;/iframe&gt;</textarea>
+
             <div class="mt-4 flex items-center justify-end gap-2">
                 <button
                     id="btn-copy-embed"
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 text-slate-950 hover:bg-emerald-400 transition cursor-pointer"
+                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-400 text-slate-950 hover:bg-emerald-300 transition cursor-pointer"
                 >
                     <i data-lucide="copy" class="w-4 h-4"></i>
                     <span>Copy Embed Code</span>
@@ -437,29 +423,35 @@ export default {
     </div>
 
     <script>
-        // Safely initialize Lucide icons if the icon script has loaded
+        /**
+         * Configuration:
+         * All identifications are routed through the Cloudflare Worker relay endpoint.
+         */
+        const CLOUDFLARE_WORKER_URL = "https://bitter-truth-95a2.stephen-8e0.workers.dev";
+
         function refreshIcons() {
             try {
                 if (window.lucide && typeof window.lucide.createIcons === 'function') {
                     window.lucide.createIcons();
                 }
             } catch (_) {
-                // Ignore icon rendering hiccups so core app functionality never stops
+                // Ignore transient icon render errors
             }
         }
         refreshIcons();
 
-        // DOM element references
+        // DOM references
         const fileInput = document.getElementById('file-input');
         const dropZone = document.getElementById('drop-zone');
         const uploadPrompt = document.getElementById('upload-prompt');
         const previewContainer = document.getElementById('preview-container');
         const imagePreview = document.getElementById('image-preview');
         const fileMeta = document.getElementById('file-meta');
-        const btnIdentify = document.getElementById('btn-identify');
-        const identifyBtnText = document.getElementById('identify-btn-text');
+        const btnRemoveImage = document.getElementById('btn-remove-image');
         const growthHabitSelect = document.getElementById('growth-habit');
         const waterbodyContextInput = document.getElementById('waterbody-context');
+        const btnIdentify = document.getElementById('btn-identify');
+        const identifyBtnText = document.getElementById('identify-btn-text');
 
         const stateEmpty = document.getElementById('state-empty');
         const stateLoading = document.getElementById('state-loading');
@@ -469,52 +461,87 @@ export default {
         const alertBanner = document.getElementById('alert-banner');
         const alertMessage = document.getElementById('alert-message');
         const alertIcon = document.getElementById('alert-icon');
+        const alertClose = document.getElementById('alert-close');
 
         const historySection = document.getElementById('history-section');
         const historyList = document.getElementById('history-list');
+        const btnClearHistory = document.getElementById('btn-clear-history');
 
-        // Additional results and history DOM references
-        const resHabitBadge = document.getElementById('res-habit-badge');
-        const resInvasiveBadge = document.getElementById('res-invasive-badge');
-        const resCommonName = document.getElementById('res-common-name');
-        const resScientificName = document.getElementById('res-scientific-name');
-        const resConfidence = document.getElementById('res-confidence');
-        const resSummary = document.getElementById('res-summary');
-        const resTraits = document.getElementById('res-traits');
-        const resEcology = document.getElementById('res-ecology');
-        const resManagement = document.getElementById('res-management');
-        const resLookalikes = document.getElementById('res-lookalikes');
-
-        // Application state
+        // Session state
         let currentBase64Image = null;
         let currentMimeType = 'image/jpeg';
         let currentPreviewUrl = '';
+        let currentFileName = '';
+        let currentDimensionsText = '';
         let latestResult = null;
         let sessionHistory = [];
         let activeRequestController = null;
 
-        // Ensure proxy URLs always include https:// and have no trailing slash
-        function normalizeProxyUrl(rawUrl) {
-            const trimmed = String(rawUrl || '').trim();
-            if (!trimmed) return '';
-            if (/^https?:\/\//i.test(trimmed)) return trimmed.replace(/\/+$/, '');
-            return `https://${trimmed.replace(/^\/+/, '')}`;
+        function showToast(msg, type = 'info') {
+            alertBanner.classList.remove(
+                'hidden',
+                'bg-rose-950/65', 'border-rose-500/40', 'text-rose-200',
+                'bg-emerald-950/65', 'border-emerald-500/40', 'text-emerald-200',
+                'bg-sky-950/65', 'border-sky-500/40', 'text-sky-200'
+            );
+
+            if (type === 'error') {
+                alertBanner.classList.add('bg-rose-950/65', 'border-rose-500/40', 'text-rose-200');
+                alertIcon.setAttribute('data-lucide', 'alert-triangle');
+            } else if (type === 'success') {
+                alertBanner.classList.add('bg-emerald-950/65', 'border-emerald-500/40', 'text-emerald-200');
+                alertIcon.setAttribute('data-lucide', 'check-circle-2');
+            } else {
+                alertBanner.classList.add('bg-sky-950/65', 'border-sky-500/40', 'text-sky-200');
+                alertIcon.setAttribute('data-lucide', 'cpu');
+            }
+
+            alertMessage.textContent = msg;
+            refreshIcons();
         }
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const sessionProxyUrl = normalizeProxyUrl(
-            urlParams.get('proxyUrl') || window.__AQUAID_PROXY_URL__ || ""
-        );
-        const sessionApiKey = String(
-            urlParams.get('apiKey') || window.__GEMINI_API_KEY__ || ""
-        ).trim();
+        alertClose.addEventListener('click', () => {
+            alertBanner.classList.add('hidden');
+        });
 
-        // Toggle loading vs ready/results state cleanly
+        // Photo Tips modal
+        const photoTipsModal = document.getElementById('photo-tips-modal');
+        document.getElementById('btn-photo-tips').addEventListener('click', () => {
+            photoTipsModal.classList.remove('hidden');
+            refreshIcons();
+        });
+        document.getElementById('close-photo-tips').addEventListener('click', () => {
+            photoTipsModal.classList.add('hidden');
+        });
+        document.getElementById('done-photo-tips').addEventListener('click', () => {
+            photoTipsModal.classList.add('hidden');
+        });
+
+        // Embed Code modal
+        const embedModal = document.getElementById('embed-modal');
+        document.getElementById('btn-embed-code').addEventListener('click', () => {
+            embedModal.classList.remove('hidden');
+            refreshIcons();
+        });
+        document.getElementById('close-embed-modal').addEventListener('click', () => {
+            embedModal.classList.add('hidden');
+        });
+        document.getElementById('btn-copy-embed').addEventListener('click', () => {
+            const snippetEl = document.getElementById('embed-snippet');
+            snippetEl.select();
+            try {
+                document.execCommand('copy');
+                showToast('Embed code for https://steveo9103.github.io/NEW-ID/ copied to clipboard.', 'success');
+            } catch (_) {
+                showToast('Select the embed snippet and press Ctrl/Cmd + C to copy.', 'info');
+            }
+        });
+
         function setLoadingState(isLoading) {
             const hasPhoto = Boolean(currentBase64Image || currentPreviewUrl || (imagePreview && imagePreview.src));
             if (isLoading) {
                 btnIdentify.disabled = true;
-                identifyBtnText.textContent = 'Identifying...';
+                identifyBtnText.textContent = 'Analyzing...';
                 stateEmpty.classList.add('hidden');
                 stateResults.classList.add('hidden');
                 stateLoading.classList.remove('hidden');
@@ -525,79 +552,18 @@ export default {
             }
         }
 
-        // Photo Tips modal controls
-        const tipsModal = document.getElementById('tips-modal');
-        document.getElementById('btn-sample-guide').addEventListener('click', () => {
-            tipsModal.classList.remove('hidden');
-            refreshIcons();
-        });
-
-        document.getElementById('close-tips-modal').addEventListener('click', () => {
-            tipsModal.classList.add('hidden');
-        });
-
-        document.getElementById('got-it-tips').addEventListener('click', () => {
-            tipsModal.classList.add('hidden');
-        });
-
-        // Embed snippet modal controls
-        const embedModal = document.getElementById('embed-modal');
-        document.getElementById('btn-embed-code').addEventListener('click', () => {
-            embedModal.classList.remove('hidden');
-            refreshIcons();
-        });
-
-        document.getElementById('close-embed-modal').addEventListener('click', () => {
-            embedModal.classList.add('hidden');
-        });
-
-        document.getElementById('btn-copy-embed').addEventListener('click', () => {
-            const snippetEl = document.getElementById('embed-snippet');
-            snippetEl.select();
-            try {
-                document.execCommand('copy');
-                showToast('Embed snippet copied to clipboard.', 'success');
-            } catch (_) {
-                showToast('Select the snippet and press Ctrl/Cmd + C to copy.', 'info');
-            }
-        });
-
-        // Notification banner helper
-        function showToast(msg, type = 'info') {
-            alertBanner.classList.remove(
-                'hidden',
-                'bg-rose-950/60', 'border-rose-500/40', 'text-rose-200',
-                'bg-emerald-950/60', 'border-emerald-500/40', 'text-emerald-200',
-                'bg-sky-950/60', 'border-sky-500/40', 'text-sky-200'
-            );
-
-            if (type === 'error') {
-                alertBanner.classList.add('bg-rose-950/60', 'border-rose-500/40', 'text-rose-200');
-                alertIcon.setAttribute('data-lucide', 'alert-triangle');
-            } else if (type === 'success') {
-                alertBanner.classList.add('bg-emerald-950/60', 'border-emerald-500/40', 'text-emerald-200');
-                alertIcon.setAttribute('data-lucide', 'check-circle-2');
-            } else {
-                alertBanner.classList.add('bg-sky-950/60', 'border-sky-500/40', 'text-sky-200');
-                alertIcon.setAttribute('data-lucide', 'info');
-            }
-
-            alertMessage.textContent = msg;
-            refreshIcons();
-        }
-
-        document.getElementById('alert-close').addEventListener('click', () => {
-            alertBanner.classList.add('hidden');
-        });
-
-        // Show selected photo in the preview card and enable Identify Vegetation
         function activateImagePreview(dataUrl, base64Data, mimeType, labelName, dimensionsText) {
             currentBase64Image = base64Data || null;
             currentMimeType = mimeType || 'image/jpeg';
             currentPreviewUrl = dataUrl || '';
+            currentFileName = labelName || 'plant-photo.jpg';
+            currentDimensionsText = dimensionsText || '';
 
             imagePreview.src = currentPreviewUrl;
-            fileMeta.textContent = dimensionsText ? `${labelName} (${dimensionsText})` : labelName;
+            fileMeta.textContent = currentDimensionsText
+                ? `${currentFileName} (${currentDimensionsText})`
+                : currentFileName;
+
             uploadPrompt.classList.add('hidden');
             previewContainer.classList.remove('hidden');
             btnIdentify.disabled = false;
@@ -608,7 +574,6 @@ export default {
             refreshIcons();
         }
 
-        // Resize image to max 768px for fast transfer while keeping clean detail
         function loadDataUrlIntoPreview(dataUrl, labelName) {
             const rawBase64 = typeof dataUrl === 'string' && dataUrl.includes(',')
                 ? dataUrl.split(',')[1]
@@ -621,9 +586,10 @@ export default {
             const img = new Image();
             img.onload = () => {
                 try {
-                    const maxDim = 768;
+                    const maxDim = 1024;
                     let width = img.naturalWidth || img.width || 640;
                     let height = img.naturalHeight || img.height || 480;
+                    const originalDims = `${width}x${height}px`;
 
                     if (width > maxDim || height > maxDim) {
                         if (width >= height) {
@@ -642,22 +608,22 @@ export default {
                     if (!ctx) {
                         throw new Error('Canvas 2D context unavailable');
                     }
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, width, height);
 
                     const outputMime = 'image/jpeg';
-                    const processedDataUrl = canvas.toDataURL(outputMime, 0.78);
+                    const processedDataUrl = canvas.toDataURL(outputMime, 0.88);
                     const base64Part = processedDataUrl.split(',')[1] || rawBase64;
                     if (!base64Part) {
                         throw new Error('Failed to encode image');
                     }
 
-                    activateImagePreview(
-                        processedDataUrl,
-                        base64Part,
-                        outputMime,
-                        labelName,
-                        `${width}x${height}px`
-                    );
+                    const dimsLabel = originalDims === `${width}x${height}px`
+                        ? originalDims
+                        : `${originalDims} → ${width}x${height}px`;
+
+                    activateImagePreview(processedDataUrl, base64Part, outputMime, labelName, dimsLabel);
                 } catch (_) {
                     if (rawBase64) {
                         activateImagePreview(dataUrl, rawBase64, fallbackMime, labelName, 'original');
@@ -666,32 +632,71 @@ export default {
                     }
                 }
             };
+
             img.onerror = () => {
                 if (rawBase64) {
-                    activateImagePreview(dataUrl, rawBase64, fallbackMime, labelName, 'uncompressed');
+                    activateImagePreview(dataUrl, rawBase64, fallbackMime, labelName, 'preview');
                 } else {
                     activateImagePreview(dataUrl, null, fallbackMime, labelName, 'preview');
                 }
             };
+
             img.src = dataUrl;
         }
 
-        // Drag-and-drop listeners on the upload card
+        function handleSelectedFile(file) {
+            if (!file) {
+                showToast('No file was selected. Please pick a JPG, PNG, or WEBP photo.', 'error');
+                return;
+            }
+
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+            const lowerName = String(file.name || '').toLowerCase();
+            const hasValidExt = lowerName.endsWith('.jpg') || lowerName.endsWith('.jpeg') || lowerName.endsWith('.png') || lowerName.endsWith('.webp');
+            if (file.type && !allowedTypes.includes(file.type.toLowerCase()) && !hasValidExt) {
+                showToast('Unsupported format. Please upload a JPG, PNG, or WEBP image.', 'error');
+                return;
+            }
+
+            const maxBytes = 15 * 1024 * 1024;
+            if (typeof file.size === 'number' && file.size > maxBytes) {
+                showToast('Image exceeds 15 MB. Please choose a smaller photo.', 'error');
+                return;
+            }
+
+            const labelName = String(file.name || 'aquatic-plant.jpg');
+            try {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const result = event.target && event.target.result;
+                    if (typeof result === 'string' && result.length > 0) {
+                        loadDataUrlIntoPreview(result, labelName);
+                    } else {
+                        const objUrl = URL.createObjectURL(file);
+                        loadDataUrlIntoPreview(objUrl, labelName);
+                    }
+                };
+                reader.onerror = () => {
+                    const objUrl = URL.createObjectURL(file);
+                    loadDataUrlIntoPreview(objUrl, labelName);
+                };
+                reader.readAsDataURL(file);
+            } catch (_) {
+                showToast('Could not read the selected image file.', 'error');
+            }
+        }
+
         dropZone.addEventListener('dragenter', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            if (e.dataTransfer) {
-                e.dataTransfer.dropEffect = 'copy';
-            }
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
             dropZone.classList.add('drop-zone-active');
         });
 
         dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
             e.stopPropagation();
-            if (e.dataTransfer) {
-                e.dataTransfer.dropEffect = 'copy';
-            }
+            if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
             dropZone.classList.add('drop-zone-active');
         });
 
@@ -705,31 +710,25 @@ export default {
             e.preventDefault();
             e.stopPropagation();
             dropZone.classList.remove('drop-zone-active');
-            const droppedFiles = e.dataTransfer && e.dataTransfer.files;
-            if (droppedFiles && droppedFiles.length > 0) {
-                handleSelectedFile(droppedFiles[0]);
+            const files = e.dataTransfer && e.dataTransfer.files;
+            if (files && files.length > 0) {
+                handleSelectedFile(files[0]);
             }
         });
 
-        // File input listener
         fileInput.addEventListener('change', (e) => {
-            const selectedFiles = e.target && e.target.files;
-            if (selectedFiles && selectedFiles.length > 0) {
-                handleSelectedFile(selectedFiles[0]);
+            const files = e.target && e.target.files;
+            if (files && files.length > 0) {
+                handleSelectedFile(files[0]);
             }
-        });
-
-        // Remove selected image and reset uploader
-        document.getElementById('btn-remove-image').addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            resetImageSelection();
         });
 
         function resetImageSelection() {
             currentBase64Image = null;
             currentMimeType = 'image/jpeg';
             currentPreviewUrl = '';
+            currentFileName = '';
+            currentDimensionsText = '';
             fileInput.value = '';
             imagePreview.src = '';
             fileMeta.textContent = '';
@@ -743,318 +742,47 @@ export default {
             refreshIcons();
         }
 
-        // Read chosen file into data URL (with object URL fallback)
-        function handleSelectedFile(file) {
-            if (!file) {
-                showToast('No file was selected. Please try again.', 'error');
-                return;
-            }
+        btnRemoveImage.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            resetImageSelection();
+        });
 
-            const labelName = String(file.name || 'uploaded-photo.jpg');
-            const maxBytes = 12 * 1024 * 1024;
-            if (typeof file.size === 'number' && file.size > maxBytes) {
-                showToast('Image is larger than 12 MB. Please choose a smaller photo.', 'error');
-                return;
-            }
-
-            try {
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const rawResult = event.target && event.target.result;
-                    if (!rawResult || typeof rawResult !== 'string') {
-                        try {
-                            const objectUrl = URL.createObjectURL(file);
-                            loadDataUrlIntoPreview(objectUrl, labelName);
-                        } catch (_) {
-                            showToast('Could not read the selected image. Try another photo.', 'error');
-                        }
-                        return;
-                    }
-                    loadDataUrlIntoPreview(rawResult, labelName);
-                };
-                reader.onerror = () => {
-                    try {
-                        const objectUrl = URL.createObjectURL(file);
-                        loadDataUrlIntoPreview(objectUrl, labelName);
-                    } catch (_) {
-                        showToast('Error loading image file.', 'error');
-                    }
-                };
-                reader.readAsDataURL(file);
-            } catch (_) {
-                try {
-                    const objectUrl = URL.createObjectURL(file);
-                    loadDataUrlIntoPreview(objectUrl, labelName);
-                } catch (__) {
-                    showToast('Error loading image file.', 'error');
-                }
-            }
-        }
-
-        // Analyze color and edge features in the preview image for local fallback matching
-        function analyzeImagePixels() {
-            try {
-                if (!imagePreview.complete || !imagePreview.naturalWidth) {
-                    return { greenRatio: 0.35, brightGreenRatio: 0.1, warmRatio: 0.25, blueWaterRatio: 0.2, edgeDensity: 0.2, brightness: 0.5 };
-                }
-                const sampleCanvas = document.createElement('canvas');
-                sampleCanvas.width = 64;
-                sampleCanvas.height = 64;
-                const sCtx = sampleCanvas.getContext('2d');
-                sCtx.drawImage(imagePreview, 0, 0, 64, 64);
-                const pixels = sCtx.getImageData(0, 0, 64, 64).data;
-
-                let greenCount = 0;
-                let warmCount = 0;
-                let blueWaterCount = 0;
-                let brightGreenCount = 0;
-                let edgeCount = 0;
-                let luminanceSum = 0;
-                const total = pixels.length / 4;
-                const lumGrid = new Float32Array(total);
-
-                for (let i = 0, p = 0; i < pixels.length; i += 4, p++) {
-                    const r = pixels[i];
-                    const g = pixels[i + 1];
-                    const b = pixels[i + 2];
-                    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-                    luminanceSum += lum;
-                    lumGrid[p] = lum;
-
-                    if (g > r + 12 && g > b + 8) {
-                        greenCount++;
-                        if (g > 145 && r > 70) {
-                            brightGreenCount++;
-                        }
-                    } else if (b > g + 10 && b > r + 8) {
-                        blueWaterCount++;
-                    } else if (r > 130 && g > 75 && b < 115) {
-                        warmCount++;
-                    }
-                }
-
-                for (let y = 0; y < 63; y++) {
-                    for (let x = 0; x < 63; x++) {
-                        const idx = y * 64 + x;
-                        const dx = Math.abs(lumGrid[idx] - lumGrid[idx + 1]);
-                        const dy = Math.abs(lumGrid[idx] - lumGrid[idx + 64]);
-                        if (dx + dy > 0.22) {
-                            edgeCount++;
-                        }
-                    }
-                }
-
-                return {
-                    greenRatio: greenCount / total,
-                    brightGreenRatio: brightGreenCount / total,
-                    warmRatio: warmCount / total,
-                    blueWaterRatio: blueWaterCount / total,
-                    edgeDensity: edgeCount / (63 * 63),
-                    brightness: luminanceSum / total
-                };
-            } catch (_) {
-                return { greenRatio: 0.35, brightGreenRatio: 0.1, warmRatio: 0.25, blueWaterRatio: 0.2, edgeDensity: 0.2, brightness: 0.5 };
-            }
-        }
-
-        // Local browser-side fallback when the relay or API is unavailable
-        function buildLocalFallbackIdentification(habitHint, regionHint) {
-            const traits = analyzeImagePixels();
-            const normalizedHabit = (habitHint || '').toLowerCase();
-            const textHint = `${habitHint} ${regionHint} ${fileMeta.textContent}`.toLowerCase();
-
-            const catalog = {
-                coontail: {
-                    commonName: "Coontail (Hornwort)",
-                    scientificName: "Ceratophyllum demersum",
-                    growthHabit: "Submerged",
-                    invasiveStatus: "Native / Beneficial",
-                    confidence: "Quick Browser Match (76%)",
-                    summary: "Forked, whorled leaves arranged densely along flexible stems that often crowd toward the tips. Generated via built-in browser matcher based on visual traits and your habitat selections.",
-                    keyTraits: [
-                        "Leaves in whorls around the stem with forked, slightly serrated segments",
-                        "No true roots; forms dense submerged or upper-water plumes",
-                        `Visual scan: ${Math.round(traits.greenRatio * 100)}% green foliage, ${Math.round(traits.edgeDensity * 100)}% fine-edge detail`
-                    ],
-                    ecologicalRole: "Provides shelter for juvenile fish and aquatic insects while oxygenating water in sunlight.",
-                    managementNotes: "Rake or harvest manually when mats build up; confirm against look-alike whorled species before treating.",
-                    lookAlikes: ["Hydrilla (Hydrilla verticillata)", "Eurasian Watermilfoil (Myriophyllum spicatum)", "Fanwort (Cabomba caroliniana)"]
-                },
-                hydrilla: {
-                    commonName: "Hydrilla",
-                    scientificName: "Hydrilla verticillata",
-                    growthHabit: "Submerged",
-                    invasiveStatus: "Likely Invasive / Noxious",
-                    confidence: "Quick Browser Match (73%)",
-                    summary: "Submerged plant typically bearing leaves in whorls of 4 to 8 around the stem with tiny saw-toothed edges. Highlighted as a priority look-alike check via built-in browser matcher.",
-                    keyTraits: [
-                        "Whorls commonly of 4–8 strap-like leaves with toothed margins",
-                        "Can form tall underwater canopies that reach and mat on the surface",
-                        `Visual scan: ${Math.round(traits.greenRatio * 100)}% green tone, ${Math.round(traits.edgeDensity * 100)}% fine-edge detail`
-                    ],
-                    ecologicalRole: "Can crowd out native submerged plants and impede boating, fishing, and water flow when dense.",
-                    managementNotes: "Avoid transporting plant fragments on boats or trailers; report suspected infestations to local extension or natural resource officials.",
-                    lookAlikes: ["Coontail (Ceratophyllum demersum)", "Brazilian Waterweed (Egeria densa)", "Canadian Waterweed (Elodea canadensis)"]
-                },
-                duckweed: {
-                    commonName: "Duckweed",
-                    scientificName: "Lemna minor",
-                    growthHabit: "Free-floating",
-                    invasiveStatus: "Varies by Region",
-                    confidence: "Quick Browser Match (75%)",
-                    summary: "Small free-floating green pads resting directly on the water surface with tiny rootlets underneath. Generated via built-in browser matcher.",
-                    keyTraits: [
-                        "Tiny individual floating fronds that drift together across calm water",
-                        "Unattached to bottom sediment; shifts easily with wind and currents",
-                        `Visual scan: ${Math.round(traits.brightGreenRatio * 100)}% bright surface green, ${Math.round(traits.brightness * 100)}% avg brightness`
-                    ],
-                    ecologicalRole: "Feeds waterfowl and takes up dissolved nutrients in calm, nutrient-rich ponds.",
-                    managementNotes: "Skimming surface mats, adding circulation/aeration, and reducing nutrient runoff help limit thick coverage.",
-                    lookAlikes: ["Watermeal (Wolffia spp.)", "Mosquito Fern (Azolla spp.)"]
-                },
-                waterlily: {
-                    commonName: "Fragrant Water-lily",
-                    scientificName: "Nymphaea odorata",
-                    growthHabit: "Floating-leaved",
-                    invasiveStatus: "Native / Beneficial",
-                    confidence: "Quick Browser Match (74%)",
-                    summary: "Rooted perennial with round-to-oval floating leaves split by a V-shaped notch and long stems anchored in pond sediment. Generated via built-in browser matcher.",
-                    keyTraits: [
-                        "Floating circular/oval leaves with a distinct V-shaped sinus notch",
-                        "Anchored to bottom substrate with long petioles",
-                        `Visual scan: ${Math.round(traits.blueWaterRatio * 100)}% water/surface contrast, ${Math.round(traits.greenRatio * 100)}% foliage`
-                    ],
-                    ecologicalRole: "Shades shallow water to reduce algae growth and provides cover for fish, frogs, and turtles.",
-                    managementNotes: "Spot-pulling or selective trimming keeps swimming/fishing lanes open while preserving valuable fish habitat.",
-                    lookAlikes: ["Watershield (Brasenia schreberi)", "Spatterdock / Yellow Water-lily (Nuphar lutea)"]
-                },
-                cattail: {
-                    commonName: "Broadleaf Cattail",
-                    scientificName: "Typha latifolia",
-                    growthHabit: "Emergent",
-                    invasiveStatus: "Varies by Region",
-                    confidence: "Quick Browser Match (77%)",
-                    summary: "Upright shoreline and shallow-water plant with tall, flat, sword-like blades rising above the waterline. Generated via built-in browser matcher.",
-                    keyTraits: [
-                        "Tall, flat linear leaves arising along shallow pond edges and wetlands",
-                        "Emerges above the water surface with stout upright stems",
-                        `Visual scan: ${Math.round(traits.warmRatio * 100)}% warm/shoreline tones, ${Math.round(traits.greenRatio * 100)}% green foliage`
-                    ],
-                    ecologicalRole: "Protects banks from erosion, traps sediment, and supports marsh birds and amphibians.",
-                    managementNotes: "Cutting stems below the waterline in late summer helps control dense stands; check local invasive cattail guidance.",
-                    lookAlikes: ["Narrowleaf Cattail (Typha angustifolia)", "Soft-stem Bulrush (Schoenoplectus tabernaemontani)"]
-                },
-                algae: {
-                    commonName: "Filamentous Green Algae",
-                    scientificName: "Spirogyra / Cladophora spp.",
-                    growthHabit: "Algae / Filamentous",
-                    invasiveStatus: "Varies by Region",
-                    confidence: "Quick Browser Match (74%)",
-                    summary: "Fine, hair-like strands or floating mats of green algae without true roots, stems, or vascular leaves. Generated via built-in browser matcher.",
-                    keyTraits: [
-                        "Thread-like or cottony filaments lacking true leaves or veins",
-                        "Often begins underwater before buoying up into floating mats",
-                        `Visual scan: ${Math.round(traits.edgeDensity * 100)}% fine filament edge density`
-                    ],
-                    ecologicalRole: "Adds dissolved oxygen during daylight, though dense mats can lower oxygen overnight as they decay.",
-                    managementNotes: "Skim floating mats early and reduce excess nutrients (phosphorus/nitrogen) entering the pond.",
-                    lookAlikes: ["Waternet (Hydrodictyon reticulatum)", "Chara / Muskgrass (macroalgae with whorled branchlets)"]
-                }
-            };
-
-            if (normalizedHabit.includes('free-floating') || textHint.includes('duckweed') || textHint.includes('watermeal')) {
-                return catalog.duckweed;
-            }
-            if (normalizedHabit.includes('floating-leaved') || textHint.includes('lily') || textHint.includes('watershield')) {
-                return catalog.waterlily;
-            }
-            if (normalizedHabit.includes('emergent') || textHint.includes('cattail') || textHint.includes('bulrush') || textHint.includes('reed')) {
-                return catalog.cattail;
-            }
-            if (normalizedHabit.includes('algae') || textHint.includes('algae') || textHint.includes('filamentous')) {
-                return catalog.algae;
-            }
-            if (textHint.includes('hydrilla') || textHint.includes('invasive')) {
-                return catalog.hydrilla;
-            }
-            return catalog.coontail;
-        }
-
-        // Fetch wrapper with fast timeout so slow or unreachable endpoints fall back promptly
-        async function fetchWithBackoff(url, options, maxRetries = 0, timeoutMs = 6000) {
-            let attempt = 0;
-            while (true) {
-                const controller = new AbortController();
-                activeRequestController = controller;
-                let timedOut = false;
-                const timer = setTimeout(() => {
-                    timedOut = true;
-                    controller.abort();
-                }, timeoutMs);
-
-                try {
-                    const response = await fetch(url, {
-                        ...options,
-                        signal: controller.signal
-                    });
-                    clearTimeout(timer);
-
-                    if (response.ok || response.status === 401 || response.status === 403 || attempt >= maxRetries) {
-                        return response;
-                    }
-                } catch (err) {
-                    clearTimeout(timer);
-                    if (activeRequestController !== controller && !timedOut) {
-                        throw err;
-                    }
-                    if (attempt >= maxRetries) {
-                        throw err;
-                    }
-                } finally {
-                    if (activeRequestController === controller) {
-                        activeRequestController = null;
-                    }
-                }
-
-                const delayMs = Math.min(250 * (attempt + 1), 400);
-                await new Promise((resolve) => setTimeout(resolve, delayMs));
-                attempt++;
-            }
-        }
-
-        // Normalize model output into consistent fields
-        function normalizeIdentification(raw) {
+        function normalizeIdentification(raw, fallbackSource = 'Groq AI (Cloudflare Worker)') {
             const data = raw && typeof raw === 'object' ? raw : {};
             return {
                 commonName: String(data.commonName || 'Aquatic Plant Specimen'),
                 scientificName: String(data.scientificName || 'Species undetermined'),
-                growthHabit: String(data.growthHabit || growthHabitSelect.value || 'Aquatic'),
+                growthHabit: String(data.growthHabit || 'Aquatic'),
                 invasiveStatus: String(data.invasiveStatus || 'Unclear from Photo'),
-                confidence: String(data.confidence || 'AI Visual Match'),
-                summary: String(data.summary || 'Botanical screening summary generated from the uploaded image.'),
+                confidence: String(data.confidence || 'AI Vision Match'),
+                sourceLabel: String(data.sourceLabel || fallbackSource),
+                signalSummary: String(data.signalSummary || 'Analyzed via Groq vision model (qwen/qwen3.8-27b) through Cloudflare Worker.'),
+                summary: String(data.summary || 'Botanical analysis generated from your photo and context.'),
                 keyTraits: Array.isArray(data.keyTraits) && data.keyTraits.length
                     ? data.keyTraits.map((t) => String(t))
-                    : ['Leaf/stem structure evaluated from photo'],
+                    : ['Leaf arrangement, stem structure, and habitat context evaluated'],
                 ecologicalRole: String(data.ecologicalRole || 'Interacts with local aquatic habitat and water quality.'),
-                managementNotes: String(data.managementNotes || 'Verify locally before applying any control measures.'),
+                managementNotes: String(data.managementNotes || 'Verify locally before applying management or control methods.'),
                 lookAlikes: Array.isArray(data.lookAlikes) && data.lookAlikes.length
                     ? data.lookAlikes.map((l) => String(l))
-                    : ['Consult local aquatic extension guide']
+                    : ['Consult local aquatic plant extension guide']
             };
         }
 
-        // Render structured identification results into the right-hand card
-        function renderResults(result) {
-            const item = normalizeIdentification(result);
+        function renderResults(rawResult) {
+            const item = normalizeIdentification(rawResult);
             latestResult = item;
 
             document.getElementById('res-common-name').textContent = item.commonName;
             document.getElementById('res-scientific-name').textContent = item.scientificName;
             document.getElementById('res-habit-badge').textContent = item.growthHabit;
+            document.getElementById('res-source-badge').textContent = item.sourceLabel;
             document.getElementById('res-confidence').textContent = item.confidence;
             document.getElementById('res-summary').textContent = item.summary;
             document.getElementById('res-ecology').textContent = item.ecologicalRole;
             document.getElementById('res-management').textContent = item.managementNotes;
+            document.getElementById('res-signals').textContent = item.signalSummary;
 
             const invasiveBadge = document.getElementById('res-invasive-badge');
             invasiveBadge.textContent = item.invasiveStatus;
@@ -1068,14 +796,23 @@ export default {
                 invasiveBadge.classList.add('bg-amber-500/15', 'text-amber-300', 'border-amber-500/30');
             }
 
-            const traitsEl = document.getElementById('res-traits');
-            traitsEl.innerHTML = item.keyTraits
-                .map((trait) => `<li class="flex items-start gap-2"><span class="text-emerald-400 font-bold">•</span><span>${escapeHtml(trait)}</span></li>`)
+            const traitsList = document.getElementById('res-traits');
+            traitsList.innerHTML = item.keyTraits
+                .map((trait) => `
+                    <li class="flex items-start gap-2">
+                        <span class="text-emerald-400 font-bold leading-5">•</span>
+                        <span>${escapeHtml(trait)}</span>
+                    </li>
+                `)
                 .join('');
 
             const lookAlikesEl = document.getElementById('res-lookalikes');
             lookAlikesEl.innerHTML = item.lookAlikes
-                .map((name) => `<span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800/90 text-slate-200 border border-slate-700">${escapeHtml(name)}</span>`)
+                .map((name) => `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-[#171e2e] text-slate-200 border border-slate-700/80">
+                        ${escapeHtml(name)}
+                    </span>
+                `)
                 .join('');
 
             stateEmpty.classList.add('hidden');
@@ -1085,31 +822,32 @@ export default {
             refreshIcons();
         }
 
-        // Copy summary button handler
         btnCopySummary.addEventListener('click', () => {
             if (!latestResult) return;
-            const text = [
+            const summaryText = [
                 `${latestResult.commonName} (${latestResult.scientificName})`,
                 `Habit: ${latestResult.growthHabit} | Status: ${latestResult.invasiveStatus} | Confidence: ${latestResult.confidence}`,
                 `Overview: ${latestResult.summary}`,
                 `Key Traits: ${latestResult.keyTraits.join('; ')}`,
-                `Management: ${latestResult.managementNotes}`
+                `Signals: ${latestResult.signalSummary}`,
+                `Ecological Role: ${latestResult.ecologicalRole}`,
+                `Management & Caution: ${latestResult.managementNotes}`,
+                `Look-Alikes: ${latestResult.lookAlikes.join(', ')}`
             ].join('\n');
 
             try {
-                const helper = document.createElement('textarea');
-                helper.value = text;
-                document.body.appendChild(helper);
-                helper.select();
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = summaryText;
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
                 document.execCommand('copy');
-                document.body.removeChild(helper);
+                document.body.removeChild(tempTextarea);
                 showToast('Identification summary copied to clipboard.', 'success');
             } catch (_) {
-                showToast('Unable to copy summary automatically.', 'info');
+                showToast('Could not copy summary automatically.', 'info');
             }
         });
 
-        // Add identification to session history
         function addToHistory(result, thumbSrc) {
             const item = normalizeIdentification(result);
             sessionHistory.unshift({
@@ -1121,7 +859,6 @@ export default {
             renderHistory();
         }
 
-        // Render session history cards
         function renderHistory() {
             if (!sessionHistory.length) {
                 historySection.classList.add('hidden');
@@ -1131,18 +868,18 @@ export default {
 
             historySection.classList.remove('hidden');
             historyList.innerHTML = sessionHistory
-                .map((entry, idx) => `
+                .map((entry, index) => `
                     <button
                         type="button"
-                        data-history-index="${idx}"
-                        class="text-left rounded-xl bg-[#090e1a] hover:bg-slate-900/90 border border-slate-800 hover:border-emerald-500/40 p-3 flex items-center gap-3 transition cursor-pointer"
+                        data-history-index="${index}"
+                        class="text-left rounded-xl bg-[#0a0e17] hover:bg-[#131b2c] border border-slate-800 hover:border-emerald-500/40 p-3 flex items-center gap-3 transition cursor-pointer"
                     >
                         ${entry.thumb
                             ? `<img src="${escapeHtml(entry.thumb)}" alt="${escapeHtml(entry.commonName)}" class="w-12 h-12 rounded-lg object-cover border border-slate-700 shrink-0">`
                             : `<div class="w-12 h-12 rounded-lg bg-slate-800 flex items-center justify-center text-emerald-400 shrink-0"><i data-lucide="sprout" class="w-5 h-5"></i></div>`
                         }
                         <div class="min-w-0 flex-1">
-                            <p class="text-sm font-semibold text-white truncate">${escapeHtml(entry.commonName)}</p>
+                            <p class="text-sm font-bold text-[#eef2f7] truncate">${escapeHtml(entry.commonName)}</p>
                             <p class="text-xs italic text-slate-400 truncate">${escapeHtml(entry.scientificName)}</p>
                             <p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(entry.growthHabit)} • ${escapeHtml(entry.timestamp)}</p>
                         </div>
@@ -1156,7 +893,7 @@ export default {
                     const chosen = sessionHistory[idx];
                     if (chosen) {
                         renderResults(chosen);
-                        showToast(`Loaded "${chosen.commonName}" from session history.`, 'info');
+                        showToast(`Restored "${chosen.commonName}" from session history.`, 'info');
                     }
                 });
             });
@@ -1164,55 +901,30 @@ export default {
             refreshIcons();
         }
 
-        // Identify uploaded aquatic vegetation through the Worker proxy (with fast local fallback)
-        async function identifyAquaticPlant() {
-            const previewSrc = currentPreviewUrl || imagePreview.src || '';
-            if (!currentBase64Image && !previewSrc) {
-                showToast('Please upload a photo of the aquatic plant first.', 'error');
-                return;
-            }
+        btnClearHistory.addEventListener('click', () => {
+            sessionHistory = [];
+            renderHistory();
+            showToast('Cleared session identification history.', 'info');
+        });
 
-            if (activeRequestController) {
-                const previousController = activeRequestController;
-                activeRequestController = null;
-                previousController.abort();
-            }
-
-            setLoadingState(true);
-            alertBanner.classList.add('hidden');
-
-            const habitHint = growthHabitSelect.value;
-            const regionHint = waterbodyContextInput.value.trim();
-
+        async function callCloudflareWorkerRelay(habitSelection, regionText) {
             if (!currentBase64Image) {
-                const fallbackResult = buildLocalFallbackIdentification(habitHint, regionHint);
-                latestResult = fallbackResult;
-                renderResults(fallbackResult);
-                addToHistory(fallbackResult, previewSrc);
-                setLoadingState(false);
-                showToast('Using quick browser match for this preview image.', 'info');
-                return;
+                throw new Error('No base64 image data available');
             }
 
-            const systemPrompt = `Aquatic botanist. Return ONLY valid JSON:
-{"commonName":"string","scientificName":"string","growthHabit":"Submerged | Free-floating | Floating-leaved | Emergent | Algae / Filamentous | Unclear","invasiveStatus":"Likely Invasive / Noxious | Native / Beneficial | Varies by Region | Unclear from Photo","confidence":"string","summary":"string (concise 1-2 sentences)","keyTraits":["string","string","string"],"ecologicalRole":"string","managementNotes":"string","lookAlikes":["string","string"]}`;
+            const controller = new AbortController();
+            activeRequestController = controller;
+            const timeoutId = setTimeout(() => controller.abort(), 25000);
 
-            const userPrompt = `Identify this aquatic plant. Habit: ${habitHint}. Region/waterbody: ${regionHint || "Not specified"}.`;
+            const habitHint = habitSelection && habitSelection !== 'auto'
+                ? ` Selected habit: ${habitSelection}.`
+                : '';
+            const regionHint = regionText
+                ? ` Location/waterbody: ${regionText}.`
+                : '';
 
-            const endpoint = sessionProxyUrl
-                ? sessionProxyUrl
-                : (sessionApiKey
-                    ? `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(sessionApiKey)}`
-                    : "");
-
-            if (!endpoint) {
-                const fallbackResult = buildLocalFallbackIdentification(habitHint, regionHint);
-                latestResult = fallbackResult;
-                renderResults(fallbackResult);
-                addToHistory(fallbackResult, previewSrc);
-                setLoadingState(false);
-                return;
-            }
+            const systemPrompt = `Look closely at this photo and tell what plant, algae, or thing it is of. Be honest and accurate; if something is unclear in the photo, say so rather than guessing. Return ONLY valid JSON with these exact keys: commonName, scientificName, growthHabit, invasiveStatus, confidence, summary, keyTraits (array of 3 strings), ecologicalRole, managementNotes, lookAlikes (array of 2-3 strings), signalSummary.`;
+            const userPrompt = `What is this photo of? Identify the plant or organism shown.${habitHint}${regionHint}`;
 
             const payload = {
                 contents: [
@@ -1234,69 +946,90 @@ export default {
                 },
                 generationConfig: {
                     responseMimeType: "application/json",
-                    temperature: 0.2
+                    temperature: 0.1
                 }
             };
 
             try {
-                const response = await fetchWithBackoff(endpoint, {
+                const response = await fetch(CLOUDFLARE_WORKER_URL, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(payload)
-                }, 0, 25000);
+                    body: JSON.stringify(payload),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
 
-                const rawResponseText = await response.text();
+                const rawText = await response.text();
                 if (!response.ok) {
-                    let detail = `HTTP ${response.status}`;
+                    let parsedErrMsg = `Worker HTTP ${response.status}`;
                     try {
-                        const errJson = JSON.parse(rawResponseText);
-                        if (errJson?.error?.message) {
-                            detail = `${detail}: ${errJson.error.message}`;
-                        }
+                        const parsedErr = JSON.parse(rawText);
+                        parsedErrMsg = parsedErr?.error?.message || parsedErr?.error || parsedErrMsg;
                     } catch (_) {
-                        if (rawResponseText) {
-                            detail = `${detail}: ${rawResponseText.slice(0, 140)}`;
-                        }
+                        // Keep HTTP status fallback message
                     }
-                    throw new Error(detail);
+                    throw new Error(parsedErrMsg);
                 }
 
-                const data = JSON.parse(rawResponseText);
-                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                const cleanedJson = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                const outerJson = JSON.parse(rawText);
+                const modelText = outerJson?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                const cleanedJson = modelText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
                 const parsed = JSON.parse(cleanedJson);
 
-                renderResults(parsed);
-                addToHistory(parsed, previewSrc);
-                setLoadingState(false);
-                showToast('Identification complete (Live AI).', 'success');
-            } catch (err) {
-                const fallbackResult = buildLocalFallbackIdentification(habitHint, regionHint);
-                latestResult = fallbackResult;
-                renderResults(fallbackResult);
-                addToHistory(fallbackResult, previewSrc);
-                setLoadingState(false);
-                const reason = err && err.name === 'AbortError'
-                    ? 'Request timed out after 25s'
-                    : (err && err.message ? err.message : 'Network/CORS error');
-                showToast(`Live AI fallback (${reason}) — showing quick browser match.`, 'info');
+                return normalizeIdentification({
+                    ...parsed,
+                    sourceLabel: 'Groq AI (Cloudflare Worker)',
+                    signalSummary: parsed.signalSummary || 'Analyzed via Groq vision model (qwen/qwen3.8-27b) through Cloudflare Worker.'
+                }, 'Groq AI (Cloudflare Worker)');
+            } finally {
+                clearTimeout(timeoutId);
+                if (activeRequestController === controller) {
+                    activeRequestController = null;
+                }
             }
         }
 
-        // Bind Identify Vegetation button click
+        async function identifyAquaticPlant() {
+            const previewSrc = currentPreviewUrl || imagePreview.src || '';
+            if (!currentBase64Image && !previewSrc) {
+                showToast('Please upload a plant photo first.', 'error');
+                return;
+            }
+
+            if (activeRequestController) {
+                const prev = activeRequestController;
+                activeRequestController = null;
+                prev.abort();
+            }
+
+            setLoadingState(true);
+            alertBanner.classList.add('hidden');
+
+            const habitSelection = growthHabitSelect.value;
+            const regionText = waterbodyContextInput.value.trim();
+
+            try {
+                const liveResult = await callCloudflareWorkerRelay(habitSelection, regionText);
+                renderResults(liveResult);
+                addToHistory(liveResult, previewSrc);
+                setLoadingState(false);
+                showToast('Identification completed via Groq AI (Cloudflare Worker).', 'success');
+            } catch (err) {
+                setLoadingState(false);
+                const detail = err && err.name === 'AbortError'
+                    ? 'The AI request timed out. Please try again.'
+                    : (err && err.message ? err.message : 'Unable to reach the AI identification service.');
+                showToast(`Identification failed: ${detail}`, 'error');
+            }
+        }
+
         btnIdentify.addEventListener('click', (e) => {
             e.preventDefault();
             identifyAquaticPlant();
         });
 
-        document.getElementById('btn-clear-history').addEventListener('click', () => {
-            sessionHistory = [];
-            renderHistory();
-        });
-
-        // Escape untrusted text before inserting into HTML strings
-        function escapeHtml(str) {
-            return String(str || '')
+        function escapeHtml(value) {
+            return String(value || '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
