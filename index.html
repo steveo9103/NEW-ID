@@ -234,7 +234,6 @@
                             <div class="flex flex-wrap items-center gap-2 mb-2">
                                 <span id="res-habit-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30"></span>
                                 <span id="res-invasive-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border"></span>
-                                <span id="res-source-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-800 text-slate-300 border border-slate-700"></span>
                             </div>
                             <h3 id="res-common-name" class="text-xl sm:text-2xl font-extrabold text-[#eef2f7]"></h3>
                             <p id="res-scientific-name" class="text-sm italic text-slate-400 mt-0.5"></p>
@@ -639,7 +638,6 @@
             document.getElementById('res-common-name').textContent = item.commonName;
             document.getElementById('res-scientific-name').textContent = item.scientificName;
             document.getElementById('res-habit-badge').textContent = item.growthHabit;
-            document.getElementById('res-source-badge').textContent = item.sourceLabel;
             document.getElementById('res-confidence').textContent = item.confidence;
             document.getElementById('res-summary').textContent = item.summary;
             document.getElementById('res-ecology').textContent = item.ecologicalRole;
@@ -875,7 +873,7 @@
                 renderResults(liveResult);
                 addToHistory(liveResult, previewSrc);
                 setLoadingState(false);
-                showToast('Identification completed via Groq AI (Cloudflare Worker).', 'success');
+                showToast('Identification Complete', 'success');
             } catch (err) {
                 setLoadingState(false);
                 const detail = err && err.name === 'AbortError'
